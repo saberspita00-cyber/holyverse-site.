@@ -1,0 +1,141 @@
+import React, { useState } from 'react';
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+
+export default function HolyVerseOfficial() {
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  // DISCORD WEBHOOK INTEGRATION
+  const handleApply = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    
+    const formData = new FormData(e.target);
+    const data = {
+      name: formData.get("name"),
+      role: formData.get("role"),
+      experience: formData.get("experience"),
+    };
+
+    const webhookUrl = "YOUR_DISCORD_WEBHOOK_URL_HERE";
+
+    const discordPayload = {
+      embeds: [{
+        title: "🚀 New Season 2 Staff Application",
+        color: 0x9333ea,
+        fields: [
+          { name: "Candidate", value: data.name, inline: true },
+          { name: "Position", value: data.role, inline: true },
+          { name: "Experience Summary", value: data.experience },
+        ],
+        footer: { text: "HolyVerse Recruitment Bot" },
+        timestamp: new Date()
+      }]
+    };
+
+    try {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(discordPayload)
+      });
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Error sending to Discord", err);
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-purple-500/30">
+      
+      {/* GLOW EFFECTS */}
+      <div className="fixed top-0 left-1/4 w-[500px] h-[500px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="fixed bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-600/5 blur-[120px] rounded-full pointer-events-none" />
+
+      {/* NAVIGATION */}
+      <nav className="sticky top-0 z-50 border-b border-white/5 bg-black/60 backdrop-blur-xl px-8 py-4 flex justify-between items-center">
+        <div className="text-2xl font-black tracking-tighter italic text-white">HOLYVERSE</div>
+        <div className="hidden md:flex gap-8 text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">
+          <a href="#nfts" className="hover:text-purple-400 transition-colors">Collections</a>
+          <a href="#season2" className="hover:text-purple-400 transition-colors">Season 2</a>
+          <a href="#apply" className="text-purple-400">Apply</a>
+        </div>
+        <Button variant="outline" className="border-zinc-800 text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-black">
+          Connect
+        </Button>
+      </nav>
+
+      {/* HERO SECTION */}
+      <section className="relative pt-32 pb-20 px-6 text-center">
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }} 
+          animate={{ opacity: 1, y: 0 }} 
+          transition={{ duration: 0.8 }}
+        >
+          <h1 className="text-7xl md:text-9xl font-black mb-6 tracking-tighter italic bg-gradient-to-b from-white via-white to-zinc-700 bg-clip-text text-transparent">
+            THE EXPANSION
+          </h1>
+          <p className="max-w-xl mx-auto text-zinc-400 text-lg mb-10 leading-relaxed">
+            Season 2 is here. A new era of Heroes, Villains, and player-owned economies. Join the revolution.
+          </p>
+          <div className="flex flex-col md:flex-row justify-center gap-4">
+            <Button size="lg" className="bg-white text-black font-bold hover:bg-zinc-200 rounded-none px-12">PLAY NOW</Button>
+            <Button size="lg" variant="outline" className="border-zinc-800 text-white font-bold rounded-none px-12">STAKING</Button>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* RECRUITMENT FORM SECTION */}
+      <section id="apply" className="max-w-4xl mx-auto px-6 py-32">
+        <div className="bg-zinc-900/50 border border-white/10 p-8 md:p-12 rounded-3xl backdrop-blur-sm relative overflow-hidden">
+          <div className="relative z-10">
+            <h2 className="text-4xl font-black mb-2 tracking-tight uppercase">Join the Staff</h2>
+            <p className="text-zinc-400 mb-8">We are looking for Developers, Mods, and Designers for Season 2.</p>
+
+            {submitted ? (
+              <div className="py-12 text-center border-2 border-dashed border-purple-500/50 rounded-2xl">
+                <h3 className="text-2xl font-bold text-purple-400">Application Sent!</h3>
+                <p className="text-zinc-500 mt-2">Check your Discord ticket for a follow-up.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleApply} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] uppercase font-bold text-zinc-500 ml-1">Name / Handle</label>
+                    <input name="name" required className="bg-black/50 border border-zinc-800 p-4 rounded-xl focus:outline-none focus:border-purple-500 transition-all" placeholder="e.g. Chad_Dev" />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] uppercase font-bold text-zinc-500 ml-1">Role Interest</label>
+                    <select name="role" className="bg-black/50 border border-zinc-800 p-4 rounded-xl focus:outline-none focus:border-purple-500 transition-all">
+                      <option>EVM Engineer</option>
+                      <option>Community Manager</option>
+                      <option>UI/UX Designer</option>
+                      <option>Moderator</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] uppercase font-bold text-zinc-500 ml-1">Experience & Portfolio</label>
+                  <textarea name="experience" required rows={4} className="bg-black/50 border border-zinc-800 p-4 rounded-xl focus:outline-none focus:border-purple-500 transition-all" placeholder="Tell us about your previous work in Web3..." />
+                </div>
+                <Button disabled={loading} type="submit" className="w-full bg-purple-600 hover:bg-purple-500 py-8 text-lg font-black italic">
+                  {loading ? "SENDING..." : "SUBMIT APPLICATION"}
+                </Button>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="border-t border-white/5 py-20 px-8 text-center">
+        <div className="text-zinc-600 text-[10px] uppercase tracking-widest">
+          © {new Date().getFullYear()} HolyVerse Global — All Rights Reserved.
+        </div>
+      </footer>
+    </div>
+  );
+}
